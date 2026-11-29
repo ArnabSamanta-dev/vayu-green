@@ -106,7 +106,7 @@ export async function generateTailoredRecommendations(params: {
   );
   const ai = new GoogleGenAI({
     apiKey,
-    httpOptions: { timeout: 12000 },
+    httpOptions: { timeout: 20000 },
   });
 
   const { aqi } = params;
@@ -153,7 +153,7 @@ Generate exactly 3 items for each of the 3 pillars:
           temperature: 0.35,
           responseMimeType: "application/json",
           responseSchema: recommendationSchema,
-          abortSignal: AbortSignal.timeout(12000),
+          abortSignal: AbortSignal.timeout(20000),
         },
       });
       if (response.text) {
@@ -166,9 +166,11 @@ Generate exactly 3 items for each of the 3 pillars:
       const msg = err instanceof Error ? err.message : String(err);
       const isTransientOrUnavailable =
         msg.includes("503") ||
+        msg.includes("504") ||
         msg.includes("429") ||
         msg.includes("404") ||
         msg.includes("UNAVAILABLE") ||
+        msg.includes("DEADLINE_EXCEEDED") ||
         msg.includes("NOT_FOUND") ||
         msg.includes("Timeout") ||
         msg.includes("aborted");
