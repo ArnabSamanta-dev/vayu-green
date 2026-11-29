@@ -95,13 +95,13 @@ export async function generateTailoredRecommendations(params: {
     throw new Error("Invalid user profile or routine window.");
   }
 
-  const primaryModel = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.5-flash";
   const candidateModels = Array.from(
     new Set([
       primaryModel,
-      "gemini-flash-lite-latest",
       "gemini-3.5-flash",
-      "gemini-3.8-flash",
+      "gemini-flash-lite-latest",
+      "gemini-3.1-flash-lite",
     ])
   );
   const ai = new GoogleGenAI({
