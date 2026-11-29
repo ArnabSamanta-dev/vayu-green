@@ -95,16 +95,19 @@ export async function generateTailoredRecommendations(params: {
     throw new Error("Invalid user profile or routine window.");
   }
 
-  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
   const candidateModels = Array.from(
     new Set([
       primaryModel,
-      "gemini-3.7-flash",
-      "gemini-3.6-flash",
+      "gemini-flash-lite-latest",
       "gemini-3.5-flash",
+      "gemini-3.8-flash",
     ])
   );
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: { timeout: 12000 },
+  });
 
   const { aqi } = params;
   const prompt = `You are "Urban Air Quality Assistant", an environmental health and low-emission urban mobility advisor for Indian cities.
@@ -150,6 +153,7 @@ Generate exactly 3 items for each of the 3 pillars:
           temperature: 0.35,
           responseMimeType: "application/json",
           responseSchema: recommendationSchema,
+          abortSignal: AbortSignal.timeout(12000),
         },
       });
       if (response.text) {
@@ -165,7 +169,9 @@ Generate exactly 3 items for each of the 3 pillars:
         msg.includes("429") ||
         msg.includes("404") ||
         msg.includes("UNAVAILABLE") ||
-        msg.includes("NOT_FOUND");
+        msg.includes("NOT_FOUND") ||
+        msg.includes("Timeout") ||
+        msg.includes("aborted");
       if (!isTransientOrUnavailable) {
         throw err;
       }
