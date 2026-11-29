@@ -7,14 +7,13 @@ import {
   IndianLocation,
   LiveAqiData,
   RoutineWindowId,
-  SampleScenario,
   TailoredRecommendations,
   UserProfileId,
 } from "@/lib/types";
+import { LatestCityTrends } from "./LatestCityTrends";
 import { LiveAqiPanel } from "./LiveAqiPanel";
 import { LocationAndProfileControls } from "./LocationAndProfileControls";
 import { RecommendationPillars } from "./RecommendationPillars";
-import { SampleScenarios } from "./SampleScenarios";
 
 export function UrbanAirDashboard() {
   const [selectedLocation, setSelectedLocation] = useState<IndianLocation>(
@@ -24,9 +23,6 @@ export function UrbanAirDashboard() {
     useState<UserProfileId>("commuter");
   const [selectedRoutine, setSelectedRoutine] =
     useState<RoutineWindowId>("evening");
-  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(
-    "delhi-commuter-evening"
-  );
 
   const [aqiData, setAqiData] = useState<LiveAqiData | null>(null);
   const [aqiLoading, setAqiLoading] = useState<boolean>(true);
@@ -141,25 +137,12 @@ export function UrbanAirDashboard() {
     return () => clearTimeout(timer);
   }, [runFullAnalysis]);
 
-  function handleSelectScenario(scenario: SampleScenario) {
-    const loc =
-      PRESET_LOCATIONS.find((l) => l.id === scenario.locationId) ??
-      PRESET_LOCATIONS[0];
-    setActiveScenarioId(scenario.id);
-    setSelectedLocation(loc);
-    setSelectedProfile(scenario.profile);
-    setSelectedRoutine(scenario.routineWindow);
-    void runFullAnalysis(loc, scenario.profile, scenario.routineWindow);
-  }
-
   function handleLocationChange(loc: IndianLocation) {
-    setActiveScenarioId(null);
     setSelectedLocation(loc);
     void runFullAnalysis(loc, selectedProfile, selectedRoutine);
   }
 
   function handleProfileChange(profile: UserProfileId) {
-    setActiveScenarioId(null);
     setSelectedProfile(profile);
     if (aqiData) {
       const seq = ++requestSeqRef.current;
@@ -170,7 +153,6 @@ export function UrbanAirDashboard() {
   }
 
   function handleRoutineChange(routine: RoutineWindowId) {
-    setActiveScenarioId(null);
     setSelectedRoutine(routine);
     if (aqiData) {
       const seq = ++requestSeqRef.current;
@@ -181,32 +163,27 @@ export function UrbanAirDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50/70 via-slate-50 to-slate-100 text-slate-900">
-      <header className="border-b border-slate-200/80 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-              <Wind className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
-                Urban Air Quality Assistant
-              </h1>
-              <p className="text-xs text-slate-600">
-                Live CPCB NAQI Grounding · Personalized Low-Emission Guidance for Indian Cities
-              </p>
-            </div>
-          </div>
-          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-            Hack2skill PromptWars · Challenge 6
+    <div className="min-h-screen bg-gradient-to-b from-stone-50 via-slate-50 to-slate-100 text-slate-900">
+      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-6">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <Wind className="h-5 w-5" aria-hidden="true" />
           </span>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
+              Vayu-Green · Urban Air Quality Assistant
+            </h1>
+            <p className="text-xs text-slate-600 sm:text-sm">
+              Live Indian air quality readings &amp; practical daily guidance for cleaner breathing
+            </p>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
-        <SampleScenarios
-          activeScenarioId={activeScenarioId}
-          onSelectScenario={handleSelectScenario}
+        <LatestCityTrends
+          selectedLocationId={selectedLocation.id}
+          onSelectLocation={handleLocationChange}
           disabled={aqiLoading}
         />
 

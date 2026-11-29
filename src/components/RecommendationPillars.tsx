@@ -2,10 +2,10 @@
 
 import {
   AlertCircle,
+  Check,
   Compass,
   Home,
   Leaf,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { TailoredRecommendations } from "@/lib/types";
@@ -21,11 +21,11 @@ const ALERT_BADGE: Record<
   TailoredRecommendations["healthAlertLevel"],
   string
 > = {
-  Low: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  Moderate: "bg-lime-100 text-lime-800 border-lime-200",
-  Elevated: "bg-amber-100 text-amber-900 border-amber-200",
-  High: "bg-orange-100 text-orange-900 border-orange-200",
-  Critical: "bg-rose-100 text-rose-900 border-rose-200",
+  Low: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  Moderate: "bg-lime-50 text-lime-800 border-lime-200",
+  Elevated: "bg-amber-50 text-amber-900 border-amber-200",
+  High: "bg-orange-50 text-orange-900 border-orange-200",
+  Critical: "bg-rose-50 text-rose-900 border-rose-200",
 };
 
 export function RecommendationPillars({
@@ -38,8 +38,8 @@ export function RecommendationPillars({
     const isMissingKey = error.includes("GEMINI_API_KEY");
     return (
       <section
-        aria-label="AI Recommendations Status"
-        className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950 shadow-sm"
+        aria-label="Guidance Status"
+        className="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-amber-950 shadow-xs"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div className="flex items-start gap-3">
@@ -50,16 +50,10 @@ export function RecommendationPillars({
             <div className="space-y-1.5">
               <h2 className="text-sm font-semibold">
                 {isMissingKey
-                  ? "Gemini API Key Required for AI Recommendations"
-                  : "Unable to Generate Recommendations"}
+                  ? "Gemini API Key Required"
+                  : "Unable to Load Personalized Guidance"}
               </h2>
-              <p className="text-xs text-amber-900">{error}</p>
-              {isMissingKey && (
-                <p className="text-xs text-amber-800">
-                  Add <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">GEMINI_API_KEY=your_key</code> to{" "}
-                  <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">.env.local</code> and restart the dev server.
-                </p>
-              )}
+              <p className="text-sm font-normal text-amber-900">{error}</p>
             </div>
           </div>
           {!isMissingKey && (
@@ -68,7 +62,7 @@ export function RecommendationPillars({
               onClick={onRetry}
               className="shrink-0 rounded-xl bg-amber-800 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-900"
             >
-              Retry Gemini
+              Try Again
             </button>
           )}
         </div>
@@ -79,24 +73,24 @@ export function RecommendationPillars({
   if (isLoading) {
     return (
       <section
-        aria-label="Generating Tailored Recommendations"
-        className="space-y-4"
+        aria-label="Loading Tailored Guidance"
+        className="space-y-5"
       >
-        <div className="animate-pulse rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="h-4 w-48 rounded bg-slate-200" />
-          <div className="mt-2 h-4 w-full rounded bg-slate-100" />
-          <div className="mt-1.5 h-4 w-3/4 rounded bg-slate-100" />
+        <div className="animate-pulse rounded-2xl border border-amber-200/60 bg-amber-50/40 p-5 shadow-xs">
+          <div className="h-4 w-44 rounded bg-amber-200/70" />
+          <div className="mt-3 h-4 w-full rounded bg-amber-100/70" />
+          <div className="mt-2 h-4 w-3/4 rounded bg-amber-100/70" />
         </div>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, idx) => (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {Array.from({ length: 2 }).map((_, idx) => (
             <div
               key={idx}
-              className="animate-pulse space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="animate-pulse space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
             >
-              <div className="h-5 w-40 rounded bg-slate-200" />
-              <div className="h-24 rounded-xl bg-slate-100" />
-              <div className="h-24 rounded-xl bg-slate-100" />
-              <div className="h-24 rounded-xl bg-slate-100" />
+              <div className="h-5 w-44 rounded bg-slate-200" />
+              <div className="h-20 rounded-xl bg-slate-100" />
+              <div className="h-20 rounded-xl bg-slate-100" />
+              <div className="h-20 rounded-xl bg-slate-100" />
             </div>
           ))}
         </div>
@@ -107,164 +101,162 @@ export function RecommendationPillars({
   if (!recommendations) return null;
 
   return (
-    <section aria-label="Tailored AI Recommendations" className="space-y-5">
-      {/* Executive Summary Banner */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section aria-label="Personalized Air Quality Guidance" className="space-y-5">
+      {/* Eye-Friendly Warm Summary Card */}
+      <div className="rounded-2xl border border-amber-200/75 border-l-4 border-l-amber-400 bg-amber-50/55 p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <Sparkles className="h-4 w-4 text-amber-700" aria-hidden="true" />
             <h2 className="text-sm font-semibold text-slate-900">
-              Gemini Air Quality Brief
+              Today&apos;s Air Quality Summary
             </h2>
           </div>
           <span
-            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
               ALERT_BADGE[recommendations.healthAlertLevel]
             }`}
           >
-            Exposure Risk: {recommendations.healthAlertLevel}
+            Exposure Level: {recommendations.healthAlertLevel}
           </span>
         </div>
-        <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
+        <p className="mt-2.5 text-sm font-normal leading-relaxed text-slate-800">
           {recommendations.summary}
         </p>
       </div>
 
-      {/* 3 Core Pillars */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* Routine & Indoor Hacks: Unified Responsive 2-Column Grid */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Pillar 1: Low-Emission Daily Routine */}
-        <article className="flex flex-col rounded-2xl border border-sky-200/80 bg-white p-5 shadow-sm">
+        <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <header className="mb-4 flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-sky-200/70">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-semibold text-slate-900">
                 Low-Emission Daily Routine
               </h3>
               <p className="text-xs text-slate-500">
-                Commute timing, trip chaining & outdoor shifts
+                Practical timing and travel adjustments for your day
               </p>
             </div>
           </header>
-          <div className="space-y-3">
+
+          <div className="divide-y divide-slate-100">
             {recommendations.lowEmissionRoutine.map((item, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5"
-              >
-                <div className="flex items-start justify-between gap-2">
+              <div key={idx} className="py-3.5 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-sm font-semibold text-slate-900">
                     {item.title}
                   </h4>
-                  <span className="shrink-0 rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800">
+                  <span className="rounded-md border border-sky-200/70 bg-sky-50/80 px-2.5 py-0.5 text-xs font-medium text-sky-900">
                     {item.timing}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                <p className="mt-1.5 text-sm font-normal leading-relaxed text-slate-700">
                   {item.action}
                 </p>
-                <p className="mt-1.5 text-[11px] text-slate-500">
-                  <strong>Why:</strong> {item.reason}
+                <p className="mt-1 text-xs font-normal leading-relaxed text-slate-500">
+                  Why: {item.reason}
                 </p>
               </div>
             ))}
           </div>
         </article>
 
-        {/* Pillar 2: Indoor Air Quality Hacks */}
-        <article className="flex flex-col rounded-2xl border border-indigo-200/80 bg-white p-5 shadow-sm">
+        {/* Pillar 2: Indoor Air Quality Hacks (Note-Style Checklist) */}
+        <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <header className="mb-4 flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-200/70">
               <Home className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-semibold text-slate-900">
                 Indoor Air Quality Hacks
               </h3>
               <p className="text-xs text-slate-500">
-                When & how to ventilate, seal, or filter
+                Simple checklist to keep indoor air cleaner
               </p>
             </div>
           </header>
-          <div className="space-y-3">
+
+          <ul className="divide-y divide-slate-100">
             {recommendations.indoorAirHacks.map((item, idx) => (
-              <div
+              <li
                 key={idx}
-                className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5"
+                className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-slate-900">
-                    {item.title}
-                  </h4>
-                  <span className="shrink-0 rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-800">
-                    {item.whenToAct}
-                  </span>
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-teal-300/80 bg-teal-50 text-teal-700"
+                >
+                  <Check className="h-3.5 w-3.5 stroke-[2.25]" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-slate-900">
+                      {item.title}
+                    </h4>
+                    <span className="rounded-md border border-teal-200/70 bg-teal-50/70 px-2.5 py-0.5 text-xs font-medium text-teal-900">
+                      {item.whenToAct}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-normal leading-relaxed text-slate-700">
+                    {item.action}
+                  </p>
+                  <p className="mt-1 text-xs font-normal leading-relaxed text-slate-500">
+                    Impact: {item.whyItWorks}
+                  </p>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
-                  {item.action}
-                </p>
-                <p className="mt-1.5 text-[11px] text-slate-500">
-                  <strong>How it helps:</strong> {item.whyItWorks}
-                </p>
-              </div>
+              </li>
             ))}
-          </div>
-        </article>
-
-        {/* Pillar 3: Sustainable Alternatives & Direct Impact */}
-        <article className="flex flex-col rounded-2xl border border-emerald-200/80 bg-white p-5 shadow-sm">
-          <header className="mb-4 flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                Sustainable Alternatives
-              </h3>
-              <p className="text-xs text-slate-500">
-                Lower-emission choices & direct impact
-              </p>
-            </div>
-          </header>
-          <div className="space-y-3">
-            {recommendations.sustainableAlternatives.map((item, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5"
-              >
-                <h4 className="text-sm font-semibold text-slate-900">
-                  {item.choice}
-                </h4>
-                <p className="mt-1 text-[11px] font-medium text-slate-500">
-                  Instead of: {item.insteadOf}
-                </p>
-                <p className="mt-2 rounded-lg bg-white/90 p-2 text-xs leading-relaxed text-emerald-950 ring-1 ring-emerald-200/60">
-                  <strong className="text-emerald-700">Why & Impact: </strong>
-                  {item.whyAndImpact}
-                </p>
-              </div>
-            ))}
-          </div>
+          </ul>
         </article>
       </div>
 
-      {/* Grounding Verification Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck
-            className="h-4 w-4 text-emerald-600"
-            aria-hidden="true"
-          />
-          Grounded in verified live reading: {recommendations.groundedIn.location}{" "}
-          · NAQI {recommendations.groundedIn.naqi} (
-          {recommendations.groundedIn.category}) · Updated{" "}
-          {recommendations.groundedIn.lastUpdated}
-        </span>
-        <span className="font-mono text-[11px] text-slate-500">
-          Model: {recommendations.model}
-        </span>
-      </div>
+      {/* Pillar 3: Sustainable Alternatives (Clean Semi-Table Layout) */}
+      <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <header className="mb-4 flex items-center gap-2.5">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70">
+            <Leaf className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="text-base font-semibold text-slate-900">
+              Sustainable Alternatives &amp; Direct Impact
+            </h3>
+            <p className="text-xs text-slate-500">
+              Everyday swaps that lower personal exposure and urban emissions
+            </p>
+          </div>
+        </header>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[600px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                <th className="py-2.5 pr-4">Recommended Option</th>
+                <th className="px-4 py-2.5">Instead Of</th>
+                <th className="py-2.5 pl-4">Why &amp; Direct Impact</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-sm font-normal text-slate-700">
+              {recommendations.sustainableAlternatives.map((item, idx) => (
+                <tr key={idx} className="align-top">
+                  <td className="py-3.5 pr-4 font-medium text-slate-900">
+                    {item.choice}
+                  </td>
+                  <td className="px-4 py-3.5 text-slate-600">
+                    {item.insteadOf}
+                  </td>
+                  <td className="py-3.5 pl-4 leading-relaxed text-slate-700">
+                    {item.whyAndImpact}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </article>
     </section>
   );
 }
