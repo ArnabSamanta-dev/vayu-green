@@ -95,7 +95,15 @@ export async function generateTailoredRecommendations(params: {
     throw new Error("Invalid user profile or routine window.");
   }
 
-  const modelName = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const candidateModels = Array.from(
+    new Set([
+      primaryModel,
+      "gemini-3.7-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash",
+    ])
+  );
   const ai = new GoogleGenAI({ apiKey });
 
   const { aqi } = params;
@@ -129,22 +137,48 @@ Generate exactly 3 items for each of the 3 pillars:
 2. indoorAirHacks: Actionable indoor air steps explaining when and how to act (e.g., ventilation vs sealing windows, wet dusting, cooking exhaust, air purifier/DIY filtration).
 3. sustainableAlternatives: Practical eco-friendly swaps with a clear "whyAndImpact" explaining how they cut personal exposure or urban emissions.`;
 
-  const response = await ai.models.generateContent({
-    model: modelName,
-    contents: prompt,
-    config: {
-      temperature: 0.35,
-      responseMimeType: "application/json",
-      responseSchema: recommendationSchema,
-    },
-  });
+  let responseText: string | undefined;
+  let usedModel = primaryModel;
+  let lastError: unknown;
 
-  const rawText = response.text;
-  if (!rawText) {
-    throw new Error("Gemini returned an empty response.");
+  for (const candidate of candidateModels) {
+    try {
+      const response = await ai.models.generateContent({
+        model: candidate,
+        contents: prompt,
+        config: {
+          temperature: 0.35,
+          responseMimeType: "application/json",
+          responseSchema: recommendationSchema,
+        },
+      });
+      if (response.text) {
+        responseText = response.text;
+        usedModel = candidate;
+        break;
+      }
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTransientOrUnavailable =
+        msg.includes("503") ||
+        msg.includes("429") ||
+        msg.includes("404") ||
+        msg.includes("UNAVAILABLE") ||
+        msg.includes("NOT_FOUND");
+      if (!isTransientOrUnavailable) {
+        throw err;
+      }
+    }
   }
 
-  const parsed = JSON.parse(rawText) as Omit<
+  if (!responseText) {
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Gemini returned an empty response.");
+  }
+
+  const parsed = JSON.parse(responseText) as Omit<
     TailoredRecommendations,
     "groundedIn" | "model" | "generatedAt"
   >;
@@ -160,7 +194,7 @@ Generate exactly 3 items for each of the 3 pillars:
       lastUpdated: aqi.lastUpdated,
       source: aqi.source,
     },
-    model: modelName,
+    model: usedModel,
     generatedAt: new Date().toISOString(),
   };
 }
