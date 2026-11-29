@@ -95,7 +95,7 @@ export async function generateTailoredRecommendations(params: {
     throw new Error("Invalid user profile or routine window.");
   }
 
-  const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const modelName = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   const ai = new GoogleGenAI({ apiKey });
 
   const { aqi } = params;

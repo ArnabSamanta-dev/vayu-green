@@ -19,8 +19,8 @@ Urban residents in India face rapidly shifting air quality across neighborhoods 
 - **Indian CPCB NAQI Calculation**: `src/lib/naqi.ts` computes the official **Central Pollution Control Board (CPCB) National Air Quality Index (NAQI)** sub-indices, overall NAQI score, category (`Good`, `Satisfactory`, `Moderate`, `Poor`, `Very Poor`, `Severe`), and dominant pollutant.
 - **Guardrails**: The UI always displays the live data source and exact last-updated timestamp (`IST`). If the upstream API fails, an explicit error state is shown—no simulated or cached AQI numbers are ever substituted.
 
-### 2. Gemini 2.5 Flash Grounded Recommendation Engine
-- **Structured Output (`responseSchema`)**: Server-side route (`/api/recommendations`) calls `gemini-2.5-flash` via `@google/genai` with a strict JSON schema and low temperature (`0.35`).
+### 2. Gemini 3.8 Flash Grounded Recommendation Engine
+- **Structured Output (`responseSchema`)**: Server-side route (`/api/recommendations`) calls `gemini-3.8-flash` via `@google/genai` with a strict JSON schema and low temperature (`0.35`).
 - **Strict Grounding**: Exact live pollutant values, NAQI score, category, location, and timestamp are injected into the prompt with explicit rules never to invent or extrapolate numbers.
 - **3 Core Pillars**:
   1. **Low-Emission Daily Routine** — commute timing, trip combining, and outdoor vs. indoor shifts.
@@ -70,7 +70,7 @@ cp .env.example .env.local
 ```
 Required environment variables:
 - `GEMINI_API_KEY` — Google Gemini API key (required for `/api/recommendations`)
-- `GEMINI_MODEL` — Optional model override (defaults to `gemini-2.5-flash`)
+- `GEMINI_MODEL` — Optional model override (defaults to `gemini-3.8-flash`)
 
 *(No API key is required for live AQI data; Open-Meteo Air Quality API works out of the box.)*
 
